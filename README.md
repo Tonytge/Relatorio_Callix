@@ -4,6 +4,19 @@ Site estático que monta o relatório da discadora + receptivo a partir dos
 exports da Callix. Tudo roda **no navegador** — nenhum arquivo é enviado para
 nenhum servidor.
 
+## Como publicar
+
+Basta colocar os 3 arquivos (`index.html`, `styles.css`, `app.js`) em qualquer
+hospedagem de arquivos estáticos — de preferência na Central de Relatórios do
+servidor da Lopes, que já tem senha. Para atualizar, é só substituir os 3
+arquivos.
+
+Ao subir uma versão nova do `app.js`, `styles.css` ou `brand.css`, troque
+também o número depois de `?v=` nas linhas que carregam esses arquivos no
+`index.html` (ex.: `app.js?v=20261217c` → `app.js?v=20261220`). Assim o
+navegador é obrigado a baixar a versão nova em vez de usar a antiga guardada
+em cache.
+
 ## Como usar
 
 1. Abra o site.
@@ -75,10 +88,20 @@ nenhum servidor.
 - O site não guarda nem exporta nome ou telefone de cliente — só os
   agregados por operador, equipe, qualificação e dia.
 
+## Identidade visual
+
+Segue o manual da marca Lopes: logo oficial horizontal vermelha no cabeçalho,
+vermelho `#eb194b` como destaque, preto nos textos, fundo claro e a fonte
+Lopes Sans. As cores secundárias da marca (azul, amarelo, verde, celeste,
+laranja) aparecem só para diferenciar séries nos gráficos e qualificações.
+O `brand.css` traz a fonte e a logo embutidas, então o HTML exportado abre
+com a marca mesmo sem internet.
+
 ## Arquivos
 
 - `index.html` — tela de upload e o espaço do relatório
-- `styles.css` — visual
+- `brand.css` — fonte Lopes Sans e logo oficial embutidas (gerado, não editar à mão)
+- `styles.css` — visual (cores da marca, layout)
 - `app.js` — duas partes:
   1. **Leitura**: lê os arquivos e monta um pacote de dados compacto.
   2. **Motor** (`LopesReport`): faz todas as contas e desenha o relatório.

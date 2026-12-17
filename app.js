@@ -266,8 +266,11 @@ function LopesReport(DATA, opts) {
   var mount = opts.mount;
   var single = !!DATA.fixedTeam;
 
-  var CRIMSON = '#E01A43';
-  var GRAPHITE = '#1F2937';
+  // Cores da marca Lopes: vermelho para destaque, preto para o principal,
+  // secundárias (azul, amarelo, verde, celeste, laranja) só para diferenciar séries.
+  var CRIMSON = '#eb194b';
+  var GRAPHITE = '#000000';
+  var FONT = "'Lopes Sans','Be Vietnam Pro',Arial,sans-serif";
   var MIN_CONTATOS_RANKING = 5;
   // Qualificações em que NÃO houve conversa com uma pessoa.
   var SEM_CONTATO = {
@@ -278,16 +281,16 @@ function LopesReport(DATA, opts) {
     'Chat finalizado por nova mensagem ativa': 1,
   };
   var QUAL_COLORS = {
-    'Sem Interesse': '#64748B',
-    'Chamada sem qualificação': '#CBD5E1',
-    'Chamada caiu': '#94A3B8',
-    'Engano': '#78716C',
-    'Muda/Caixa postal': '#F59E0B',
-    'Já comprou imóvel': '#0F9D58',
-    'Tempo excedido': '#2563EB',
-    'Chat finalizado por nova mensagem ativa': '#8B5CF6',
-    'Busca aluguel': '#EC4899',
-    'Transferência': '#6366F1',
+    'Sem Interesse': '#555555',
+    'Chamada sem qualificação': '#d4d4d4',
+    'Chamada caiu': '#a3a3a3',
+    'Engano': '#8a8a8a',
+    'Muda/Caixa postal': '#ffbe55',
+    'Já comprou imóvel': '#46dcaa',
+    'Tempo excedido': '#91beff',
+    'Chat finalizado por nova mensagem ativa': '#55e1e6',
+    'Busca aluguel': '#ff9169',
+    'Transferência': '#91beff',
   };
 
   var team = DATA.fixedTeam || 'Todas';
@@ -315,8 +318,8 @@ function LopesReport(DATA, opts) {
   function isContato(q) { return !SEM_CONTATO[q]; }
   function qualColor(q) {
     if (isLead(q)) return CRIMSON;
-    if (/^BLOQUEAR/i.test(q)) return '#7C2D12';
-    return QUAL_COLORS[q] || '#CBD5E1';
+    if (/^BLOQUEAR/i.test(q)) return '#000000';
+    return QUAL_COLORS[q] || '#d4d4d4';
   }
   function sum(list, f) { return list.reduce(function (s, x) { return s + (typeof f === 'function' ? f(x) : x[f] || 0); }, 0); }
   function inRange(d) {
@@ -496,6 +499,8 @@ function LopesReport(DATA, opts) {
 
   function drawChart(id, config) {
     if (chartMissing(id)) return;
+    Chart.defaults.font.family = FONT;
+    Chart.defaults.color = '#555555';
     if (charts[id]) charts[id].destroy();
     charts[id] = new Chart(document.getElementById(id).getContext('2d'), config);
   }
@@ -512,16 +517,16 @@ function LopesReport(DATA, opts) {
     byTeam(DATA.rec, team).forEach(function (c) { if (isLead(c.q)) day(c.d).leads += 1; });
     var days = Object.keys(byDay).sort();
     function ds(label, key, color, fill) {
-      return { label: label, data: days.map(function (d) { return byDay[d][key]; }), borderColor: color, backgroundColor: fill, fill: !!fill, tension: 0.25, pointRadius: 3 };
+      return { label: label, data: days.map(function (d) { return byDay[d][key]; }), borderColor: color, backgroundColor: fill, pointBackgroundColor: color, fill: !!fill, tension: 0.25, pointRadius: 3 };
     }
     drawChart('trendChart', {
       type: 'line',
       data: {
         labels: days.map(function (d) { return d.slice(8, 10) + '/' + d.slice(5, 7); }),
         datasets: [
-          ds('Completadas', 'comp', GRAPHITE, 'rgba(31,41,55,.06)'),
-          ds('Contatos reais', 'cont', '#64748B', null),
-          ds('Leads', 'leads', CRIMSON, 'rgba(224,26,67,.10)'),
+          ds('Completadas', 'comp', GRAPHITE, 'rgba(0,0,0,.05)'),
+          ds('Contatos reais', 'cont', '#91beff', null),
+          ds('Leads', 'leads', CRIMSON, 'rgba(235,25,75,.10)'),
         ],
       },
       options: {
@@ -683,6 +688,11 @@ function LopesReport(DATA, opts) {
   });
 
   render();
+  // A fonte Lopes Sans vem embutida; quando terminar de carregar, redesenha os
+  // gráficos (o canvas não troca a fonte sozinho).
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { safe(renderTrend, 'tendência'); safe(renderTeamChart, 'leads por equipe'); });
+  }
 
   return {
     team: function () { return team; },
@@ -697,10 +707,16 @@ function LopesReport(DATA, opts) {
    EXPORTAÇÃO — HTML interativo com o mesmo motor
    ========================================================================= */
 
+// brand.css (fonte Lopes Sans + logo, embutidas) + styles.css vão inteiros
+// para dentro do HTML exportado: ele abre com a marca mesmo sem internet.
 async function getCss() {
   try {
-    const res = await fetch('styles.css');
-    if (res.ok) return await res.text();
+    const parts = await Promise.all(['brand.css', 'styles.css'].map(async (f) => {
+      const res = await fetch(f, { cache: 'no-store' });
+      if (!res.ok) throw new Error(f);
+      return res.text();
+    }));
+    return parts.join('\n');
   } catch (e) { /* segue para o plano B */ }
   let css = '';
   for (const sheet of document.styleSheets) {
@@ -723,7 +739,7 @@ function buildExportHtml(data, cssText) {
 <title>${title.replace(/</g, '&lt;')}</title>
 <script src="${CHART_JS_URL}"><\/script>
 <style>${cssText.replace(/<\/style/gi, '<\\/style')}</style></head><body>
-<header class="topbar"><div class="brand"><span class="brand-mark">L</span><div class="brand-text"><strong>Lopes Imobiliária</strong><span>Relatório da Discadora &amp; Receptivo</span></div></div><div class="period-tag" id="periodTag"></div></header>
+<header class="topbar"><div class="brand"><span class="brand-logo" role="img" aria-label="Lopes"></span><div class="brand-text"><strong>Relatório da Discadora &amp; Receptivo</strong><span>Callix · Lopes ES</span></div></div><div class="period-tag" id="periodTag"></div></header>
 <main><section id="app" class="report-screen"></section></main>
 <script>
 var DATA = ${safeJson(data)};
