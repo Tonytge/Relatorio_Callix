@@ -6,7 +6,6 @@
 <title>Lopes · Relatório da Discadora</title>
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -28,15 +27,15 @@
   <section id="uploadScreen" class="upload-screen">
     <div class="upload-intro">
       <h1>Monte o relatório</h1>
-      <p>Solte aqui os 5 exports da Callix e, se quiser, a planilha de equipes. O site reconhece cada arquivo pelo conteúdo — não precisa renomear nada. Nenhum arquivo sai do seu navegador.</p>
+      <p>Solte aqui os 5 exports da Callix. O site reconhece cada arquivo pelo conteúdo — não precisa renomear nada. Nenhum arquivo sai do seu navegador.</p>
     </div>
 
     <div id="dropzone" class="dropzone">
-      <input type="file" id="fileInput" multiple accept=".csv,.xlsx" hidden>
+      <input type="file" id="fileInput" multiple accept=".csv" hidden>
       <div class="dropzone-inner">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <p><strong>Arraste os arquivos aqui</strong> ou clique para escolher</p>
-        <span class="dropzone-hint">.csv e .xlsx — pode soltar todos de uma vez</span>
+        <span class="dropzone-hint">arquivos .csv — pode soltar todos de uma vez</span>
       </div>
     </div>
 
@@ -46,7 +45,6 @@
       <li data-key="agentes"><span class="dot"></span>Performance por usuário (por agente/dia)</li>
       <li data-key="discadoraDetalhe"><span class="dot"></span>Dados campanha — chamadas completadas</li>
       <li data-key="receptivoDetalhe"><span class="dot"></span>Dados chamadas recebidas — completadas</li>
-      <li data-key="equipes" class="optional"><span class="dot"></span>Equipes_Lopes.xlsx <em>(opcional)</em></li>
     </ul>
 
     <p id="uploadError" class="upload-error" hidden></p>

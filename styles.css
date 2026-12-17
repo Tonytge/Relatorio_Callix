@@ -171,7 +171,6 @@ main{max-width:1180px;margin:0 auto;padding:36px 24px 80px;}
 .qual-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#F1EFEE;color:var(--graphite-soft);font-size:11px;font-weight:600;vertical-align:1px;}
 .empty-note{color:#9CA3AF;font-size:13px;padding:12px 0;}
 .rank-row.rank-active{background:#FFF5F7;border-radius:8px;}
-.checklist li.optional em{font-style:normal;color:#9CA3AF;font-weight:500;}
 .how-to-read ul{margin:0 0 12px;padding-left:18px;color:var(--graphite-soft);font-size:13px;line-height:1.55;}
 .how-to-read li{margin-bottom:4px;}
 .how-to-read b{color:var(--graphite);}

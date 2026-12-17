@@ -21,9 +21,6 @@ arquivos.
    - Performance por usuário (uma linha por agente **por dia**)
    - Dados campanha — chamadas completadas
    - Dados chamadas recebidas — completadas
-   - Equipes_Lopes.xlsx — **opcional**. Se não vier, ou se faltar algum
-     agente nela, o site usa a equipe que já vem no CSV de performance
-     ("SCARTON.ES" → "Equipe Scarton" etc.).
 3. Clique em **Gerar relatório**.
 4. Use as abas (Todas / Equipe …) e o **Filtro de período**. Tudo recalcula
    para a equipe e o intervalo escolhidos, inclusive um único dia.
@@ -75,6 +72,11 @@ arquivos.
   da Pausa. **Disponível** vem direto da coluna "Disponível".
 - **Ranking de eficiência**: top 10 agentes por % de conversão, com mínimo
   de 5 contatos reais.
+- **Equipe de cada agente** = coluna "Equipe" do CSV de performance, que
+  vem da Callix ("THIAGO.ES" → "Equipe Thiago"; um líder novo vira
+  "Equipe Nome" sozinho). Quem muda de equipe precisa ser atualizado no
+  cadastro da Callix. Agentes da Administração entram no total, mas não
+  ganham aba. Só aparecem abas das equipes que têm agente logado no export.
 - Chamadas do receptivo atendidas pelo número do bot/URA aparecem como
   "Atendimento automático" e não entram em nenhuma equipe.
 - O site não guarda nem exporta nome ou telefone de cliente — só os
@@ -91,4 +93,4 @@ arquivos.
      para o arquivo), então os números do site e do arquivo são sempre os
      mesmos. Para mudar uma conta ou um painel, mude só no motor.
 
-Bibliotecas via CDN: PapaParse, SheetJS e Chart.js (versão fixa 4.6.3).
+Bibliotecas via CDN: PapaParse e Chart.js (versão fixa 4.6.3).

@@ -3,8 +3,7 @@
 
    O arquivo tem duas partes:
 
-   1) LEITURA (só roda no site): lê os exports da Callix + a planilha de
-      equipes e monta um "pacote de dados" compacto (sem nome/telefone de
+   1) LEITURA (só roda no site): lê os exports da Callix e monta um "pacote de dados" compacto (sem nome/telefone de
       cliente).
 
    2) MOTOR — a função LopesReport(DATA, opts): faz TODAS as contas e desenha
@@ -22,7 +21,6 @@ const REQUIRED_KEYS = ['campanhas', 'receptivo', 'agentes', 'discadoraDetalhe', 
    ========================================================================= */
 
 const raw = {}; // tipo de arquivo -> linhas
-let teamMapXlsx = {}; // LOGIN -> Equipe (da planilha Equipes_Lopes.xlsx)
 let FULL = null; // pacote completo depois de "Gerar relatório"
 let report = null; // instância do motor no site
 
@@ -53,12 +51,21 @@ function dayKey(str) {
   return '';
 }
 
+// A equipe vem da coluna "Equipe" do CSV de performance, no formato do login
+// do líder ("THIAGO.ES"). Vira "Equipe Thiago". Os líderes atuais têm o nome
+// com acento; um líder novo vira "Equipe Nome" automaticamente.
+const TEAM_NAMES = { FLAVIO: 'Equipe Flávio', MARCIA: 'Equipe Márcia', SCARTON: 'Equipe Scarton', THIAGO: 'Equipe Thiago' };
 function normalizeEquipeLabel(v) {
   v = String(v || '').trim();
   if (!v) return '';
+  if (!/\.ES$/i.test(v)) return v; // ex.: "Administração" continua como veio
   const code = v.replace(/\.ES$/i, '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const known = { FLAVIO: 'Equipe Flávio', MARCIA: 'Equipe Márcia', SCARTON: 'Equipe Scarton', THIAGO: 'Equipe Thiago' };
-  return known[code] || v;
+  if (TEAM_NAMES[code]) return TEAM_NAMES[code];
+  const nome = v.replace(/\.ES$/i, '').trim().toLowerCase();
+  return 'Equipe ' + nome.charAt(0).toUpperCase() + nome.slice(1);
+}
+function isAdminTeam(t) {
+  return /^administra/i.test(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 }
 
 function teamSort(a, b) {
@@ -113,47 +120,26 @@ function readCsv(file) {
   reader.readAsArrayBuffer(file);
 }
 
-function readXlsx(file) {
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const wb = XLSX.read(e.target.result, { type: 'array' });
-      const ws = wb.Sheets['Membros'] || wb.Sheets[wb.SheetNames[0]];
-      teamMapXlsx = {};
-      XLSX.utils.sheet_to_json(ws, { defval: '' }).forEach((r) => {
-        const nome = String(r['Nome'] || '').trim().toUpperCase();
-        const equipe = String(r['Equipe'] || '').trim();
-        if (nome && equipe) teamMapXlsx[nome] = equipe;
-      });
-      raw.equipes = true;
-      markFound('equipes');
-    } catch (err) {
-      showError(`Não consegui ler "${file.name}" como planilha de equipes.`);
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
 function handleFiles(fileList) {
   document.getElementById('uploadError').hidden = true;
   [...fileList].forEach((file) => {
     const name = file.name.toLowerCase();
-    if (name.endsWith('.xlsx')) return readXlsx(file);
     if (name.endsWith('.csv')) return readCsv(file);
-    showError(`Arquivo "${file.name}" não é .csv nem .xlsx — ignorado.`);
+    if (/\.xlsx?$/.test(name)) return showError(`"${file.name}" foi ignorado: a planilha de equipes não é mais necessária (a equipe vem do CSV de performance).`);
+    showError(`Arquivo "${file.name}" não é .csv — ignorado.`);
   });
 }
 
 // Monta o pacote completo (todas as equipes). Nenhum nome/telefone de
 // cliente entra aqui — só operador, equipe, qualificação, data e durações.
 function buildFullDataset() {
-  const fallback = {}; // equipe que vem no próprio CSV de performance
+  const teamByLogin = {}; // equipe de cada agente, do CSV de performance
   (raw.agentes || []).forEach((r) => {
     const lg = String(r['Nome do agente'] || '').trim().toUpperCase();
     const eq = normalizeEquipeLabel(r['Equipe']);
-    if (lg && eq) fallback[lg] = eq;
+    if (lg && eq) teamByLogin[lg] = eq;
   });
-  const teamOf = (lg) => teamMapXlsx[lg] || fallback[lg] || 'Sem equipe';
+  const teamOf = (lg) => teamByLogin[lg] || 'Sem equipe';
 
   const disc = (raw.discadoraDetalhe || [])
     .filter((r) => dayKey(r['Data']))
@@ -228,8 +214,7 @@ function buildFullDataset() {
   const allComp = {};
   disc.forEach((c) => { allComp[c.d] = (allComp[c.d] || 0) + 1; });
 
-  const teams = new Set(Object.values(teamMapXlsx));
-  Object.values(fallback).forEach((t) => { if (t && t !== 'Administração') teams.add(t); });
+  const teams = new Set(Object.values(teamByLogin).filter((t) => !isAdminTeam(t)));
 
   const allDays = [...disc, ...rec, ...agentDays].map((x) => x.d)
     .concat(Object.keys(campByDay), Object.keys(recByDay))
