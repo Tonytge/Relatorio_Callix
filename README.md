@@ -1,120 +1,94 @@
 # Relatório da Discadora — Lopes Imobiliária
 
-Site estático que recria o dashboard mensal (discadora + receptivo) a partir dos
-6 arquivos exportados do Callix/LopesCloud. Tudo roda **no navegador** — nenhum
-arquivo é enviado para nenhum servidor.
+Site estático que monta o relatório da discadora + receptivo a partir dos
+exports da Callix. Tudo roda **no navegador** — nenhum arquivo é enviado para
+nenhum servidor.
 
-## Como publicar no Netlify (uma vez só)
+## Como publicar
 
-1. Acesse https://app.netlify.com/drop
-2. Arraste esta pasta inteira (`index.html`, `styles.css`, `app.js`) para a área
-   de upload da página.
-3. Pronto — o Netlify gera um link (algo como `nome-aleatorio.netlify.app`).
-   Você pode renomear o site em **Site settings → Change site name** para algo
-   como `lopes-relatorio-discadora.netlify.app`.
+Basta colocar os 3 arquivos (`index.html`, `styles.css`, `app.js`) em qualquer
+hospedagem de arquivos estáticos — de preferência na Central de Relatórios do
+servidor da Lopes, que já tem senha. Para atualizar, é só substituir os 3
+arquivos.
 
-Guarde esse link: é ele que você vai abrir todo mês.
+## Como usar
 
-## Como usar todo mês
-
-1. Abra o link do site.
-2. Arraste os 6 arquivos exportados do Callix/LopesCloud (os mesmos nomes de
-   sempre, só muda a data):
+1. Abra o site.
+2. Arraste os exports da Callix (pode soltar todos de uma vez, em qualquer
+   ordem — o site reconhece cada um pelo conteúdo, não pelo nome):
    - Resumo das campanhas
    - Resumo do receptivo
-   - **Performance por usuário** — export com uma linha por agente **por dia**
-     (colunas como "Nome do agente", "Data", "Chamadas atendidas de campanha",
-     "Total", "Pausa", "Disponível", "Equipe" etc.)
+   - Performance por usuário (uma linha por agente **por dia**)
    - Dados campanha — chamadas completadas
    - Dados chamadas recebidas — completadas
-   - Equipes_Lopes.xlsx
-3. O site reconhece cada arquivo pelo conteúdo das colunas, não pelo nome do
-   arquivo — pode soltar todos de uma vez, em qualquer ordem.
-4. Quando o botão **Gerar relatório** ficar ativo, clique nele.
-5. Use as abas (Todas / Equipe Flávio / Equipe Márcia / Equipe Scarton / Equipe
-   Thiago) para ver os números por equipe.
-6. Use o **Filtro de período** para selecionar a data inicial e a data final.
-   O dashboard recalcula tudo — KPIs, ranking, tempo ativo/disponível e
-   desempenho por agente — só para o intervalo escolhido, inclusive um único
-   dia.
-7. Botões disponíveis: **Copiar texto p/ WhatsApp** (resumo pronto pra
-   enviar), **Exportar HTML** e **Exportar PDF** (abre a caixa de impressão do
-   navegador; escolha "Salvar como PDF" como destino).
+   - Equipes_Lopes.xlsx — **opcional**. Se não vier, ou se faltar algum
+     agente nela, o site usa a equipe que já vem no CSV de performance
+     ("SCARTON.ES" → "Equipe Scarton" etc.).
+3. Clique em **Gerar relatório**.
+4. Use as abas (Todas / Equipe …) e o **Filtro de período**. Tudo recalcula
+   para a equipe e o intervalo escolhidos, inclusive um único dia.
+5. Botões:
+   - **Copiar texto p/ WhatsApp** — resumo pronto, respeitando o filtro de
+     período.
+   - **Exportar HTML** — baixa um arquivo interativo, sem senha:
+     - com **Todas** selecionado: arquivo geral, com abas de equipe e filtro
+       de período;
+     - com **uma equipe** selecionada: arquivo só daquela equipe (sem abas e
+       sem os painéis que comparam equipes). Os dados embutidos são **apenas**
+       os daquela equipe — nada das outras vai no arquivo, nem no código-fonte.
+       Vão junto só os totais da empresa por dia (tentativas e completadas),
+       necessários para estimar as tentativas da equipe.
+   - **Exportar PDF** — abre a impressão do navegador; escolha "Salvar como
+     PDF".
 
-   O **Exportar HTML** se comporta diferente dependendo da aba selecionada na
-   hora do clique:
-   - Com uma **equipe específica** selecionada, baixa um arquivo interativo só
-     com os dados daquela equipe: o responsável também tem o **filtro de
-     período** dentro do arquivo, e pode analisar dia a dia sozinho. Não vai
-     com senha (é pra mandar direto pro responsável daquela equipe) e não leva
-     abas de equipe nem os painéis que comparam equipes — os dados embutidos
-     no arquivo são **apenas** os daquela equipe, então nada das outras vaza,
-     nem no código-fonte.
-   - Com **Todas** selecionado, o site pede pra você **criar uma senha** e
-     baixa um arquivo chamado **`index.html`** já pronto pra publicar (ex.: no
-     GitHub Pages) — só abre com a senha certa. Dentro dele, o diretor tem as
-     mesmas abas de equipe **e o mesmo filtro de período** que você tem aqui —
-     pode explorar qualquer equipe e qualquer intervalo de datas sozinho, sem
-     precisar que você gere um arquivo novo pra cada reunião. Guarde a senha
-     em lugar seguro e passe só pra ele.
-8. O **tempo de operação** (tempo logado, pausa, tempo ativo e disponível
-   para a discadora) agora aparece direto nas colunas da tabela **Desempenho
-   por agente** — não é mais um painel separado. O KPI **"Tempo ativo total"**
-   soma o tempo ativo de todos os agentes da seleção atual (equipe + período),
-   pra dar uma noção de quanto tempo a equipe/empresa funcionou no total.
-9. O **Ranking de eficiência** mostra os top 10 agentes por % de conversão
-   (leads ÷ completadas), com um mínimo de 5 chamadas completadas pra entrar
-   no ranking — isso evita que um agente com 1 chamada e 1 lead apareça como
-   "100% eficiente". Respeita a aba de equipe e o filtro de período.
-10. **Tendência diária** mostra completadas e leads dia a dia dentro do
-    período selecionado — bom pra ver se teve queda em algum dia específico.
-11. **Ranking de equipes** compara as 4 equipes por % de conversão (não entra
-    na exportação de uma equipe específica, por privacidade — só na "Todas").
-12. A tabela de agentes agora também mostra **% Ocioso** (tempo logado mas
-    parado, sem estar em pausa formal nem em chamada) — bom indicador pra
-    coaching.
+   O HTML exportado não tem senha: compartilhe só por canais internos ou
+   publique em um lugar com acesso controlado (ex.: Central de Relatórios).
 
-## Sobre os números
+## Como os números são calculados
 
-- Os KPIs de "Tentativas", "% de atendimento" e "TMA" da visão **Todas** vêm
-  direto do arquivo *Resumo das campanhas / receptivo* (fonte oficial do
-  Callix), somando os dias dentro do período selecionado.
-- Quando você filtra por equipe, "Tentativas" e "TMA" são **estimados**
-  proporcionalmente à participação de cada equipe nas chamadas completadas
-  (o Callix não exporta tentativas por operador, só o total geral) — por isso
-  aparece "(estimado)" ao lado desses cards. Por causa desse rateio, o arquivo
-  exportado de uma equipe leva junto o total **agregado** da empresa por dia
-  (só o número total, nunca o detalhe das outras equipes) — sem ele a conta
-  daria 100% e a equipe apareceria com as tentativas da empresa inteira.
-- "Tempo ativo" = Total − (Pausa + Descanso + Refeição + Banheiro). "Disponível"
-  vem direto da coluna "Disponível" do export por usuário — não é mais uma
-  estimativa.
-- A equipe de cada agente vem primeiro do Equipes_Lopes.xlsx; se o agente não
-  estiver lá, o site usa a equipe que já vem no próprio arquivo de
-  performance (convertendo "SCARTON.ES" → "Equipe Scarton", etc.).
-- Um lead é qualquer chamada com qualificação começando em "LEAD:".
-- Chamadas do receptivo atendidas pelo número de bot/URA (WhatsApp automático)
-  aparecem como "Atendimento automático" e não entram na contagem de nenhuma
-  equipe, já que não foram atendidas por um operador humano.
-- A "% Conversão" e a coluna "Leads" na tabela de agentes vêm dos leads reais
-  gerados por cada agente (chamadas com qualificação "LEAD:"), não de nenhuma
-  coluna de "sucesso" do Callix.
-- A lista "Qualificação das chamadas completadas" mostra **todas** as
-  qualificações que apareceram nas chamadas, incluindo "Chamada sem
-  qualificação", "Chamada caiu" e "Engano" — ordenadas da mais frequente pra
-  menos frequente, com a % calculada sobre o total de chamadas completadas.
-- O site não guarda nem exporta nome ou telefone de cliente em nenhum lugar
-  (isso foi removido junto com o painel de "Leads (contatos qualificados)") —
-  só os agregados por operador/equipe/qualificação.
+- **Completadas, contatos reais, leads e TMA** vêm das chamadas detalhadas
+  da discadora ("Dados campanha — chamadas completadas"). Assim a soma dos
+  agentes sempre bate com a equipe, e a equipe com o total.
+- **Contatos reais** = completadas em que alguém de fato conversou. Ficam de
+  fora: Muda/Caixa postal, Chamada sem qualificação, Chamada caiu, Tempo
+  excedido e Chat finalizado por nova mensagem ativa.
+- **Lead** = qualquer qualificação que começa com "LEAD:".
+- **Conversão** = leads da discadora ÷ contatos reais (mesma fórmula nos
+  cards, nos rankings e na tabela de agentes).
+- **TMA** = média da "Duração do Atendimento" das chamadas completadas da
+  discadora. Ele pode ser diferente do TMA da linha "Totais" do resumo da
+  Callix, que não é ponderado pelo número de chamadas.
+- **Tentativas e taxa de atendimento** (visão Todas) = soma das fatias do
+  "Resumo das campanhas" dentro do período. Com ou sem filtro, a conta é a
+  mesma — o número não muda ao filtrar o mesmo dia. Um dia sem discagem
+  mostra zero.
+- **Tentativas por equipe** são estimadas (a Callix só exporta o total da
+  empresa): para cada dia, tentativas do dia × participação da equipe nas
+  completadas daquele dia.
+- **Receptivo atendidas** vem das chamadas recebidas detalhadas (por isso
+  funciona por equipe). O card mostra quantas eram só encerramento de chat
+  do WhatsApp.
+- **Receptivo não atendidas** (visão Todas) = recebidas − atendidas, pelo
+  "Resumo do receptivo".
+- **Tempo ativo** = Total − Pausa do export de performance. Descanso,
+  Refeição e Banheiro **não** são somados de novo: eles são o detalhamento
+  da Pausa. **Disponível** vem direto da coluna "Disponível".
+- **Ranking de eficiência**: top 10 agentes por % de conversão, com mínimo
+  de 5 contatos reais.
+- Chamadas do receptivo atendidas pelo número do bot/URA aparecem como
+  "Atendimento automático" e não entram em nenhuma equipe.
+- O site não guarda nem exporta nome ou telefone de cliente — só os
+  agregados por operador, equipe, qualificação e dia.
 
 ## Arquivos
 
-- `index.html` — estrutura da página
-- `styles.css` — visual (cores Lopes: vermelho crimson, cinza grafite)
-- `app.js` — leitura dos arquivos, cálculos e renderização (usa PapaParse,
-  SheetJS e Chart.js via CDN, sem build necessário)
+- `index.html` — tela de upload e o espaço do relatório
+- `styles.css` — visual
+- `app.js` — duas partes:
+  1. **Leitura**: lê os arquivos e monta um pacote de dados compacto.
+  2. **Motor** (`LopesReport`): faz todas as contas e desenha o relatório.
+     O **mesmo** motor roda no site e dentro do HTML exportado (é copiado
+     para o arquivo), então os números do site e do arquivo são sempre os
+     mesmos. Para mudar uma conta ou um painel, mude só no motor.
 
-Para atualizar o site no futuro (mudar cor, adicionar um KPI, etc.), basta
-editar esses 3 arquivos e arrastar a pasta de novo em
-https://app.netlify.com/drop — o Netlify substitui o site anterior mantendo o
-mesmo link.
+Bibliotecas via CDN: PapaParse, SheetJS e Chart.js (versão fixa 4.6.3).

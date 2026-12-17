@@ -140,6 +140,8 @@ main{max-width:1180px;margin:0 auto;padding:36px 24px 80px;}
 .kpi-card .kpi-value{font-size:24px;font-weight:800;line-height:1;}
 .kpi-card .kpi-sub{font-size:12px;color:var(--graphite-soft);margin-top:6px;}
 .kpi-card.accent .kpi-value{color:var(--crimson);}
+.kpi-card.warn{border-color:#F5D0A9;background:#FFFBF5;}
+.kpi-card.warn .kpi-value{color:var(--amber);}
 
 .panels-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
 @media (max-width:800px){.panels-row{grid-template-columns:1fr;}}
@@ -166,6 +168,13 @@ main{max-width:1180px;margin:0 auto;padding:36px 24px 80px;}
 .qual-pctnum{font-size:12.5px;color:var(--graphite-soft);width:52px;text-align:right;}
 
 .print-only{display:none;}
+.qual-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#F1EFEE;color:var(--graphite-soft);font-size:11px;font-weight:600;vertical-align:1px;}
+.empty-note{color:#9CA3AF;font-size:13px;padding:12px 0;}
+.rank-row.rank-active{background:#FFF5F7;border-radius:8px;}
+.checklist li.optional em{font-style:normal;color:#9CA3AF;font-weight:500;}
+.how-to-read ul{margin:0 0 12px;padding-left:18px;color:var(--graphite-soft);font-size:13px;line-height:1.55;}
+.how-to-read li{margin-bottom:4px;}
+.how-to-read b{color:var(--graphite);}
 
 .ranking-list{padding:4px 0 8px;}
 .rank-row{display:flex;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid #F4F2F1;}
