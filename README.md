@@ -4,19 +4,6 @@ Site estático que monta o relatório da discadora + receptivo a partir dos
 exports da Callix. Tudo roda **no navegador** — nenhum arquivo é enviado para
 nenhum servidor.
 
-## Como publicar
-
-Basta colocar os 3 arquivos (`index.html`, `styles.css`, `app.js`) em qualquer
-hospedagem de arquivos estáticos — de preferência na Central de Relatórios do
-servidor da Lopes, que já tem senha. Para atualizar, é só substituir os 3
-arquivos.
-
-Ao subir uma versão nova do `app.js`, `styles.css` ou `brand.css`, troque
-também o número depois de `?v=` nas linhas que carregam esses arquivos no
-`index.html` (ex.: `app.js?v=20261217c` → `app.js?v=20261220`). Assim o
-navegador é obrigado a baixar a versão nova em vez de usar a antiga guardada
-em cache.
-
 ## Como usar
 
 1. Abra o site.
